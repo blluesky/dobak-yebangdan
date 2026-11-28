@@ -223,19 +223,19 @@
   .outcome-flash.show{opacity:1;visibility:visible}
   /* 결과 팝업 주변에서 퍼져 나가는 만화풍 버스트 효과 */
   .outcome-burst{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
-  .outcome-burst:before{content:"";position:absolute;left:50%;top:50%;width:min(92vw,980px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.18);opacity:0;animation:outcomeRayBurst .82s cubic-bezier(.12,.72,.22,1) both}
-  .outcome-burst:after{content:"";position:absolute;left:50%;top:50%;width:min(62vw,620px);aspect-ratio:1;border:5px solid currentColor;border-radius:50%;box-shadow:0 0 24px currentColor,inset 0 0 22px currentColor;transform:translate(-50%,-50%) scale(.25);opacity:0;animation:outcomeRingBurst .72s ease-out both}
+  .outcome-burst:before{content:"";position:absolute;left:50%;top:50%;width:min(158vw,1720px);aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%) scale(.08);opacity:0;animation:outcomeRayBurst 1.5s cubic-bezier(.12,.72,.22,1) both}
+  .outcome-burst:after{content:"";position:absolute;left:50%;top:50%;width:min(128vw,1420px);aspect-ratio:1;border:13px solid currentColor;border-radius:50%;box-shadow:0 0 38px currentColor,0 0 100px currentColor,inset 0 0 48px currentColor;transform:translate(-50%,-50%) scale(.06);opacity:0;animation:outcomeRingBurst 1.42s cubic-bezier(.12,.72,.22,1) both}
   .outcome-flash.is-win .outcome-burst{color:#ffd27d}
   .outcome-flash.is-win .outcome-burst:before{background:repeating-conic-gradient(from 0deg,#ffd27d88 0deg 2deg,transparent 2deg 16deg);-webkit-mask:radial-gradient(circle,transparent 0 20%,#000 28% 58%,transparent 72%);mask:radial-gradient(circle,transparent 0 20%,#000 28% 58%,transparent 72%)}
   .outcome-flash.is-lose .outcome-burst{color:#ff8e9c}
   .outcome-flash.is-lose .outcome-burst:before{background:repeating-conic-gradient(from 0deg,#ff8e9c88 0deg 2deg,transparent 2deg 16deg);-webkit-mask:radial-gradient(circle,transparent 0 20%,#000 28% 58%,transparent 72%);mask:radial-gradient(circle,transparent 0 20%,#000 28% 58%,transparent 72%)}
-  .outcome-spark{position:absolute;left:50%;top:50%;width:var(--spark-width,7px);height:var(--spark-height,24px);border-radius:999px;background:var(--spark-color);box-shadow:0 0 12px var(--spark-color),0 0 24px var(--spark-color);opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(0) scale(.25);animation:outcomeSparkBurst .95s cubic-bezier(.12,.72,.2,1) var(--delay,0s) both}
+  .outcome-spark{position:absolute;left:50%;top:50%;width:var(--spark-width,10px);height:var(--spark-height,38px);border-radius:999px;background:var(--spark-color);box-shadow:0 0 20px var(--spark-color),0 0 46px var(--spark-color),0 0 78px var(--spark-color);opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(0) scale(.12);animation:outcomeSparkBurst 1.55s cubic-bezier(.12,.72,.2,1) var(--delay,0s) both}
   .outcome-spark.dot{border-radius:50%}
   .outcome-flash.is-win .outcome-spark{filter:drop-shadow(0 0 5px #ffd27d)}
   .outcome-flash.is-lose .outcome-spark{filter:drop-shadow(0 0 5px #ff8e9c)}
-  @keyframes outcomeRayBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.18) rotate(-18deg)}25%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) scale(1.08) rotate(12deg)}}
-  @keyframes outcomeRingBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}22%{opacity:.82}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
-  @keyframes outcomeSparkBurst{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(0) scale(.25)}16%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(var(--distance)) scale(1)}}
+  @keyframes outcomeRayBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.08) rotate(-32deg)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.42) rotate(24deg)}}
+  @keyframes outcomeRingBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.06)}16%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(1.48)}}
+  @keyframes outcomeSparkBurst{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(0) scale(.12)}10%{opacity:1}38%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(var(--distance)) scale(1.65)}}
   /* WIN과 LOSE 모두 같은 수준으로 또렷하게 드러내는 결과 안내 효과 */
   .outcome-flash.is-win .outcome-card{border:3px solid #83e0c2;background:radial-gradient(ellipse at 50% 0%,#35675f 0%,#253c4b 48%,#17142c 100%);box-shadow:0 0 0 6px #83e0c233,0 0 58px #83e0c277,0 24px 90px #000b;animation:outcomeWinReveal .62s cubic-bezier(.18,.88,.25,1)}
   .outcome-flash.is-lose .outcome-card{border:3px solid #ff8e9c;background:radial-gradient(ellipse at 50% 0%,#743b55 0%,#43263f 48%,#17142c 100%);box-shadow:0 0 0 6px #ff8e9c33,0 0 58px #ff8e9c77,0 24px 90px #000b;animation:outcomeLoseReveal .62s cubic-bezier(.18,.88,.25,1)}
@@ -302,9 +302,13 @@
   .survey-chart-empty,.survey-stats-status{padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6;text-align:center}
   .survey-stats-status{margin-top:13px;padding:10px 12px;border:0;background:#ffffff08}
   @media(max-width:0px){.survey-chart-grid{grid-template-columns:1fr}.survey-chart-card{padding:14px}}
-  .review-points{display:grid;gap:12px;margin:20px 0}
-  .review-point{padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:#ffffff08;color:var(--muted);line-height:1.65}
-  .review-point strong{display:block;margin-bottom:5px;color:var(--gold)}
+  .review-points{display:grid;gap:14px;margin:20px 0}
+  .review-point{padding:18px 20px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#ffffff0d,#ffffff06);color:var(--muted);font-size:14px;line-height:1.8}
+  .review-point strong{display:block;margin-bottom:8px;color:var(--gold);font-size:15px;line-height:1.55}
+  .review-point span{display:block;line-height:1.8}
+  .prevention-review-item{line-height:1.8}
+  .prevention-review-item strong{line-height:1.55}
+  .prevention-review-item span{display:block;margin-top:5px;line-height:1.8}
   @media(max-width:0px){.history-overview{grid-template-columns:1fr 1fr}.history-stat:last-child{grid-column:1/-1}}
   .prevention-quiz-meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;font-weight:800}
   .prevention-quiz-meta strong{color:var(--gold)}
@@ -324,8 +328,17 @@
   .prevention-review{display:grid;gap:10px;margin:20px 0}
   .prevention-review-item{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#ffffff08;color:var(--muted);font-size:13px;line-height:1.6}
   .prevention-review-item strong{display:block;margin-bottom:4px;color:var(--white);font-size:14px}
-  .prevention-takeaway{margin:20px 0;padding:17px;border-radius:16px;background:#ffd27d12;border:1px solid #ffd27d44;color:#f1e7ca;font-size:14px;line-height:1.7}
+  .prevention-takeaway{margin:20px 0;padding:18px 20px;border-radius:17px;background:#ffd27d12;border:1px solid #ffd27d44;color:#f1e7ca;font-size:14px;line-height:1.8}
   .prevention-takeaway strong{color:var(--gold)}
+  .prevention-result-card .prevention-takeaway{display:grid;gap:13px;padding:20px}
+  .prevention-result-card .prevention-takeaway > strong{font-size:18px}
+  .takeaway-list{display:grid;gap:10px}
+  .takeaway-row{display:grid;grid-template-columns:34px minmax(0,1fr);gap:11px;align-items:start;padding:12px 13px;border:1px solid #ffd27d26;border-radius:13px;background:#100f201f}
+  .takeaway-index{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:#ffd27d1c;color:var(--gold);font-size:12px;font-weight:950}
+  .takeaway-row b{display:block;margin:0 0 4px;color:#fff2cf;font-size:14px;line-height:1.55}
+  .takeaway-row span:last-child{display:block;color:var(--muted);font-size:13px;line-height:1.75}
+  .takeaway-footnote{margin:0;padding-top:11px;border-top:1px solid #ffd27d2b;color:#f1e7ca;font-size:13px;line-height:1.75}
+  @media(max-width:640px){.review-point{padding:15px}.takeaway-row{grid-template-columns:30px minmax(0,1fr);gap:9px;padding:11px}.prevention-result-card .prevention-takeaway{padding:16px}}
   @media(max-width:0px){.experience-progress{flex-wrap:wrap;gap:7px 10px}.experience-progress small{width:100%}.experience-progress strong{margin-left:auto}}
 
   /* Coin betting */
@@ -717,9 +730,9 @@
       <div class="rig-debrief" id="rigDebrief" style="margin:0 0 16px"></div>
       <h2 style="margin:0 0 14px">이번 체험에서 기억할 점</h2>
       <div class="review-points">
-        <div class="review-point"><strong>① 한 번의 결과가 다음 결과를 알려주지는 않아요.</strong>무작위 결과가 연속해서 나와도 다음 결과가 반드시 바뀌거나 반복된다는 뜻은 아니에요.</div>
-        <div class="review-point"><strong>② 잃은 코인을 되찾으려 계속 시도하지 않아요.</strong>손실을 만회하려는 마음 때문에 더 큰 손실로 이어질 수 있어요. 멈추고 도움을 요청하는 것이 중요해요.</div>
-        <div class="review-point"><strong>③ 결과를 보장한다는 말은 경계해요.</strong>온라인 광고나 링크에서 수익을 보장한다고 해도 믿거나 참여하지 말고, 믿을 수 있는 어른이나 상담자에게 알려요.</div>
+        <div class="review-point"><strong>① 한 번의 결과가 다음 결과를 알려주지는 않아요.</strong><span>무작위 결과가 연속해서 나와도 다음 결과가 반드시 바뀌거나 반복된다는 뜻은 아니에요.</span></div>
+        <div class="review-point"><strong>② 잃은 코인을 되찾으려 계속 시도하지 않아요.</strong><span>손실을 만회하려는 마음 때문에 더 큰 손실로 이어질 수 있어요. 멈추고 도움을 요청하는 것이 중요해요.</span></div>
+        <div class="review-point"><strong>③ 결과를 보장한다는 말은 경계해요.</strong><span>온라인 광고나 링크에서 수익을 보장한다고 해도 믿거나 참여하지 말고, 믿을 수 있는 어른이나 상담자에게 알려요.</span></div>
       </div>
       <div class="help-card"><h3>도움을 받을 수 있는 곳</h3><p>도박 때문에 힘들거나 친구가 걱정될 때는 혼자 해결하려 하지 말고 전화해 보세요.</p><div class="help-lines"><a class="help-line" href="tel:1336"><strong>1336</strong><span>한국도박문제예방치유원 상담전화</span></a><a class="help-line" href="tel:1388"><strong>1388</strong><span>청소년 상담전화</span></a></div></div>
       <div class="prevention-takeaway"><strong>다음 단계</strong><br>이제 짧은 도박 예방 퀴즈 3문제로 오늘 배운 내용을 확인해 볼게요.</div>
@@ -755,7 +768,15 @@
       <p id="preventionResultMessage" class="lead"></p>
       <div id="preventionReview" class="prevention-review"></div>
       <div class="help-card"><h3>도움을 받을 수 있는 곳</h3><p>도박 때문에 힘들거나 친구가 걱정될 때는 혼자 해결하려 하지 말고 전화해 보세요.</p><div class="help-lines"><a class="help-line" href="tel:1336"><strong>1336</strong><span>한국도박문제예방치유원 상담전화</span></a><a class="help-line" href="tel:1388"><strong>1388</strong><span>청소년 상담전화</span></a></div></div>
-      <div class="prevention-takeaway"><strong>꼭 기억하세요</strong><br>잃은 돈을 되찾으려 계속 시도하지 않기, 당첨을 보장한다는 말 믿지 않기, 위험한 권유를 받으면 멈추고 믿을 수 있는 어른이나 상담 기관에 도움 요청하기.</div>
+      <div class="prevention-takeaway">
+        <strong>꼭 기억하세요</strong>
+        <div class="takeaway-list">
+          <div class="takeaway-row"><span class="takeaway-index">01</span><div><b>잃은 돈을 되찾으려 계속 시도하지 않기</b><span>손실을 만회하려다 더 큰 손실로 이어질 수 있어요. 멈추는 것이 중요해요.</span></div></div>
+          <div class="takeaway-row"><span class="takeaway-index">02</span><div><b>당첨이나 수익을 보장한다는 말 믿지 않기</b><span>온라인 광고나 링크에서 확실한 수익을 약속해도 믿거나 참여하지 마세요.</span></div></div>
+          <div class="takeaway-row"><span class="takeaway-index">03</span><div><b>위험한 권유를 받으면 멈추고 도움 요청하기</b><span>믿을 수 있는 어른이나 상담 기관에 알려 혼자 해결하지 마세요.</span></div></div>
+        </div>
+        <p class="takeaway-footnote">게임 속 코인은 실제 돈이 아니며, 게임 결과가 현실의 수익을 보장하지 않아요.</p>
+      </div>
       <div class="save-card"><h3>📥 파일로 저장</h3><p>설문 응답과 플레이 기록을 따로 저장할 수 있어요. 엑셀로 열 수 있는 CSV 파일이에요. 홈으로 가면 기록이 지워지니 필요한 파일은 먼저 저장해 주세요.</p><div class="save-buttons"><button type="button" class="ghost" data-save="survey">설문 파일 저장</button><button type="button" class="ghost" data-save="record">기록 파일 저장</button></div></div>
     <button class="primary wide" id="restartExperience">처음부터 다시 체험하기</button>
     </div>
@@ -1199,14 +1220,15 @@
     const kind=result==='win'?'win':result==='lose'?'lose':'draw';
     if(burst){
       const palette=kind==='win'?['#ffd27d','#83e0c2','#fff1bd','#a18cff']:['#ff8e9c','#ffb36b','#ffd0d4','#cf83a1'];
-      burst.innerHTML=Array.from({length:24},(_,i)=>{
-        const angle=(360/24)*i+(i%3)*4;
-        const distance=205+(i%5)*26;
-        const delay=(i%6)*0.018;
+      const sparkCount=kind==='win'?104:88;
+      burst.innerHTML=Array.from({length:sparkCount},(_,i)=>{
+        const angle=(360/sparkCount)*i+(i%3)*3;
+        const distance=(kind==='win'?560:480)+(i%9)*(kind==='win'?34:29);
+        const delay=(i%13)*0.012;
         const color=palette[i%palette.length];
-        const width=i%4===0?11:6;
-        const height=i%4===0?11:18+(i%3)*5;
-        return `<i class=\"outcome-spark ${i%4===0?'dot':''}\" style=\"--angle:${angle}deg;--distance:${distance}px;--delay:${delay}s;--spark-color:${color};--spark-width:${width}px;--spark-height:${height}px\"></i>`;
+        const width=i%5===0?23:(i%3===0?15:10);
+        const height=i%5===0?23:38+(i%5)*12;
+        return `<i class=\"outcome-spark ${i%5===0?'dot':''}\" style=\"--angle:${angle}deg;--distance:${distance}px;--delay:${delay}s;--spark-color:${color};--spark-width:${width}px;--spark-height:${height}px\"></i>`;
       }).join('');
     }
     el.classList.toggle('is-win',kind==='win');
@@ -1222,7 +1244,7 @@
     outcomeFlashDelayTimer=setTimeout(()=>{
       el.hidden=false;
       requestAnimationFrame(()=>el.classList.add('show'));
-      outcomeFlashTimer=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true;},220);},kind==='win'?1750:1750);
+      outcomeFlashTimer=setTimeout(()=>{el.classList.remove('show');setTimeout(()=>{el.hidden=true;},220);},kind==='win'?2200:2200);
       if(soundOn)playOutcomeSfx(kind);
     },400);
   }
@@ -1829,12 +1851,18 @@
   function playCupRevealSfx(){noiseBurst(.10,.038,'highpass',900);synthTone(520,.12,.028,'sine',780,.025);}
   function playOutcomeSfx(kind){
     if(!soundOn)return;
-    // 결과를 명확히 알려 주는 짧은 신호음입니다. 반복적인 잭팟·코인 보상음은 사용하지 않습니다.
+    // WIN 확인음만 조금 더 잘 들리도록 보강합니다. 배경음과 전체 음량 설정은 그대로 유지합니다.
     if(kind==='win'){
-      // 중간 음역의 또렷한 2음 화음 + 짧은 확인음: 배경음에 묻히지 않되 과도하게 자극적이지 않게 구성
-      synthTone(659.25,.26,.056,'sine');
-      synthTone(783.99,.26,.050,'triangle',null,.012);
-      synthTone(987.77,.18,.030,'sine',null,.045);
+      noiseBurst(.09,.035,'lowpass',620);
+      synthTone(130.81,.22,.038,'triangle',82);
+      synthTone(196,.18,.036,'triangle',130);
+      synthTone(523.25,.22,.074,'triangle',null,.035);
+      synthTone(659.25,.22,.076,'triangle',null,.205);
+      synthTone(783.99,.32,.085,'triangle',null,.375);
+      synthTone(1046.5,.28,.047,'sine',null,.405);
+      synthTone(783.99,.26,.032,'sine',null,.43);
+      // 마지막 음에 얇은 화음을 더해 결과 확인음을 또렷하게 마무리합니다.
+      synthTone(659.25,.34,.035,'sine',null,.39);
     }else if(kind==='lose'){
       // 승리음과 구분되는 차분한 하강 확인음
       synthTone(349.23,.24,.038,'triangle',311.13);
@@ -1854,12 +1882,14 @@
   const N={B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A4:440,A5:880,G4:392,C6:1046.5};
   const barOf=m=>{const a=new Array(16).fill(null);Object.keys(m).forEach(k=>a[Number(k)]=N[m[k]]);return a;};
   const gameSong={
-    bpm:122,drums:'full',bassSteps:[0,3,6,8,11,14],
+    // 오리지널 시그니처 테마: 귀에 잘 들어오는 짧은 동기와 응답 멜로디를 사용합니다.
+    // 승패나 연속 플레이를 자극하도록 음량·속도가 점점 커지는 구성은 사용하지 않습니다.
+    bpm:110,drums:'full',bassSteps:[0,8],
     lead:[
-      barOf({0:'E5',3:'E5',4:'G5',6:'E5',8:'D5',10:'C5',12:'D5'}),
-      barOf({0:'D5',3:'D5',4:'G5',6:'D5',8:'B4',10:'D5',12:'E5'}),
-      barOf({0:'C5',3:'C5',4:'E5',6:'C5',8:'A4',10:'C5',12:'E5'}),
-      barOf({0:'C5',3:'C5',4:'A5',6:'G5',8:'E5',10:'D5',12:'C5'})
+      barOf({0:'C5',2:'E5',4:'G5',6:'E5',8:'D5',10:'E5',12:'G5',14:'A5'}),
+      barOf({0:'G5',2:'E5',4:'D5',6:'C5',8:'E5',10:'G5',12:'A5',14:'G5'}),
+      barOf({0:'C5',2:'E5',4:'G5',6:'A5',8:'G5',10:'E5',12:'D5',14:'E5'}),
+      barOf({0:'G5',2:'A5',4:'G5',6:'E5',8:'D5',10:'C5',12:'D5',14:'C5'})
     ],
     bass:[130.81,98.00,110.00,87.31],
     chords:[[261.63,329.63,392.00],[246.94,293.66,392.00],[261.63,329.63,440.00],[261.63,349.23,440.00]]
@@ -1873,13 +1903,15 @@
   function playSongStep(song,step,off){
     const s=step%(song.lead.length*16),bar=Math.floor(s/16),i=s%16;
     const f=song.lead[bar][i];
-    if(f){const lowerNote=f*BACKGROUND_MUSIC_PITCH;synthTone(lowerNote,.19,.021,'triangle',null,off);synthTone(lowerNote,.14,.005,'square',null,off);}
-    if(song.bassSteps.includes(i))synthTone(song.bass[bar]*BACKGROUND_MUSIC_PITCH,.18,.032,'triangle',null,off);
+    if(f){const lowerNote=f*BACKGROUND_MUSIC_PITCH;synthTone(lowerNote,.18,.020,'triangle',null,off);synthTone(lowerNote,.13,.004,'square',null,off);}
+    if(song.bassSteps.includes(i))synthTone(song.bass[bar]*BACKGROUND_MUSIC_PITCH,.20,.029,'triangle',null,off);
     if(song.drums==='full'){
-      if(i===4||i===10)song.chords[bar].forEach(c=>synthTone(c*BACKGROUND_MUSIC_PITCH,.09,.007,'triangle',null,off));
-      if(i%4===0)synthTone(150,.13,.05,'sine',45,off);
-      if(i===4||i===12)noiseBurst(.09,.02,'bandpass',1800,off);
-      if(i%4===2)noiseBurst(.03,.011,'highpass',7000,off);
+      // 작은 코드 아르페지오가 멜로디를 받쳐 주는 고정 편곡입니다. 승패에 따라 변하지 않습니다.
+      if(i===2||i===6||i===10||i===14){const arpIndex=({2:0,6:1,10:2,14:1})[i];synthTone(song.chords[bar][arpIndex]*BACKGROUND_MUSIC_PITCH,.11,.006,'sine',null,off);}
+      if(i===4||i===12)song.chords[bar].forEach(c=>synthTone(c*BACKGROUND_MUSIC_PITCH,.085,.006,'triangle',null,off));
+      if(i%4===0)synthTone(150,.12,.043,'sine',45,off);
+      if(i===4||i===12)noiseBurst(.075,.016,'bandpass',1800,off);
+      if(i%4===2)noiseBurst(.025,.008,'highpass',7000,off);
     }else if(song.drums==='light'){
       if(i%4===2)noiseBurst(.03,.008,'highpass',7000,off);
     }
@@ -2058,9 +2090,11 @@
 })();
 </script>
 <!-- ▼ 도박예방단 메인 화면으로 가기 버튼 -->
-<style>#dybHome{position:fixed;left:50%;top:2.1vh;transform:translateX(-50%);z-index:2147483000;padding:.45em .9em;border-radius:999px;border:2px solid rgba(255,210,90,.85);background:rgba(10,10,10,.75);color:#ffe27a;font:800 max(12px,min(2.4vw,1.35vh))/1.2 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 0 14px rgba(255,200,60,.45);opacity:.9}#dybHome:hover{opacity:1;box-shadow:0 0 24px rgba(255,200,60,.8)}</style>
+<style>#dybHome{position:fixed;right:1.5vmin;bottom:calc(1.5vmin + env(safe-area-inset-bottom,0px));z-index:2147483000;padding:.45em .9em;border-radius:999px;border:2px solid rgba(255,210,90,.85);background:rgba(10,10,10,.75);color:#ffe27a;font:800 max(12px,min(2.4vw,1.35vh))/1.2 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 0 14px rgba(255,200,60,.45);opacity:.9}#dybHome:hover{opacity:1;box-shadow:0 0 24px rgba(255,200,60,.8)}
+/* 게임 화면(1080×1920 stage) 안 오른쪽 위 빈 공간 — 모든 화면에서 상단바(48px~)·사운드 버튼과 겹치지 않음 */
+#stage>#dybHome{position:absolute;right:16px;top:6px;bottom:auto;height:34px;padding:0 14px;font-size:13px}</style>
 <button type="button" id="dybHome" aria-label="도박예방단 메인 화면으로">🏠 도박예방단</button>
-<script>(function(){document.getElementById('dybHome').addEventListener('click',function(e){e.stopPropagation();if(window.top!==window){window.parent.postMessage({dyb:'home'},'*');return;}if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(_){}window.close();}setTimeout(function(){location.href='index.html';},150);});})();</script>
+<script>(function(){var st=document.getElementById('stage');if(st)st.appendChild(document.getElementById('dybHome'));document.getElementById('dybHome').addEventListener('click',function(e){e.stopPropagation();if(window.top!==window){window.parent.postMessage({dyb:'home'},'*');return;}if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(_){}window.close();}setTimeout(function(){location.href='index.html';},150);});})();</script>
 <!-- ▲ 도박예방단 메인 화면으로 가기 버튼 -->
 </body>
 </html>

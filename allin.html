@@ -101,7 +101,28 @@ input[type=text]:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(143,25
 .cb{display:flex;gap:10px;align-items:center;font-size:14px;font-weight:600;cursor:pointer;min-height:44px}
 .cb input{width:22px;height:22px;accent-color:var(--mint);flex-shrink:0}
 .bs{display:flex;flex-direction:column;align-items:center;text-align:center;padding:10px 0}
-.sw{animation:en .8s cubic-bezier(.22,1,.36,1),fl 1.4s ease-in-out .8s 2;margin:10px 0 12px;filter:drop-shadow(0 12px 28px rgba(143,255,208,.3))}
+.sw{animation:bsIn 1.4s linear both,bsPulse 1.6s ease-in-out 1.4s 3;margin:10px 0 12px;filter:drop-shadow(0 12px 28px rgba(143,255,208,.3));position:relative;z-index:2}
+/* 휘몰아침: 바깥에서 3바퀴 소용돌이치며 중앙으로 빨려 들어온 뒤 '쾅' 하고 튕기며 자리잡음 */
+@keyframes bsIn{
+0%{opacity:0;transform:rotate(-1080deg) translateX(170px) rotate(0deg) scale(.08);animation-timing-function:cubic-bezier(.35,0,.75,.9)}
+12%{opacity:1}
+70%{opacity:1;transform:rotate(0deg) translateX(0px) rotate(10deg) scale(1.4);animation-timing-function:ease-out}
+82%{transform:rotate(0deg) translateX(0px) rotate(-6deg) scale(.88);animation-timing-function:ease-in-out}
+92%{transform:rotate(0deg) translateX(0px) rotate(2deg) scale(1.06);animation-timing-function:ease-in-out}
+100%{opacity:1;transform:rotate(0deg) translateX(0px) rotate(0deg) scale(1)}}
+@keyframes bsPulse{50%{filter:drop-shadow(0 0 38px rgba(229,193,88,.75))}}
+@keyframes bsUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.bs>*:not(.sw){animation:bsUp .6s ease both;animation-delay:1.1s}
+#badgeS{position:relative}
+.bsp{position:absolute;pointer-events:none;z-index:3;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);opacity:0}
+.bsp.in{animation:bsSpiral 1.15s cubic-bezier(.5,0,.8,.6) forwards}
+.bsp.out{animation:bsOut 1.4s ease-out forwards}
+@keyframes bsSpiral{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--a)) translateX(var(--r)) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(calc(var(--a) + 600deg)) translateX(0) scale(1.5)}}
+@keyframes bsOut{0%{opacity:1;transform:translate(-50%,-50%) translate(0,0) scale(.4)}100%{opacity:0;transform:translate(-50%,-50%) translate(var(--dx),var(--dy)) scale(1.6) rotate(200deg)}}
+.bsr{position:absolute;width:120px;height:120px;border-radius:50%;border:3px solid var(--gold);pointer-events:none;z-index:1;opacity:0;animation:bsRing 1.2s ease-out forwards}
+@keyframes bsRing{0%{opacity:.9;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(3.4)}}
+.bsg{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(229,193,88,.55),rgba(143,255,208,.2) 45%,transparent 70%);pointer-events:none;z-index:1;opacity:0;animation:bsGlow 1.6s ease-out forwards}
+@keyframes bsGlow{0%{opacity:0;transform:translate(-50%,-50%) scale(.2)}45%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
 @keyframes fl{50%{transform:translateY(-6px)}}
 @keyframes en{0%{opacity:0;transform:scale(.4) rotate(-12deg)}70%{transform:scale(1.08) rotate(3deg)}to{opacity:1;transform:none}}
 .sct{border:1px solid var(--mint);background:rgba(143,255,208,.15);color:var(--mint);font-size:11px;font-weight:800;letter-spacing:1px;padding:4px 12px;border-radius:20px}
@@ -114,6 +135,32 @@ input[type=text]:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(143,25
 .mh h3{font-size:18px}.x{background:0;border:0;color:var(--tx2);font-size:26px;cursor:pointer;width:44px;height:44px}
 .hi{display:flex;justify-content:space-between;padding:10px 12px;background:rgba(0,0,0,.3);border-radius:8px;margin-bottom:8px;font-size:13px}
 .hide{display:none!important}
+.mb,.v4c,.sub{word-break:keep-all;overflow-wrap:break-word}
+.v4c{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 14px;margin-bottom:14px}
+.v4t{font-size:19px;font-weight:900;margin-bottom:12px;letter-spacing:-.5px}
+.v4f{display:flex;align-items:center;gap:6px}
+.v4p{font-size:20px;font-weight:900;color:var(--tx3);flex:0 0 auto}
+.v4b{flex:1;background:#081210;border:2px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;min-width:0}
+.v4b i{font-style:normal;font-size:30px;display:block;line-height:1.2}
+.v4b b{display:block;font-size:16px;font-weight:900;margin-top:2px}
+.v4b small{display:block;font-size:11px;color:var(--tx2);margin-top:2px}
+.v4b em{display:block;font-style:normal;font-size:11px;font-weight:800;margin-top:4px;color:var(--tx2)}
+.v4b.ok{border-color:var(--gold);background:rgba(229,193,88,.12)}.v4b.ok em{color:var(--gold)}
+.v4b.no{opacity:.65}.v4b.bad{border-color:var(--red);background:rgba(255,92,108,.16)}
+.v4g{font-size:17px;font-weight:800;line-height:1.55;text-align:center;margin-top:12px}.v4g b{color:var(--gold)}.v4g .rr{font-size:24px}
+.v4r{text-align:center;font-size:13px;color:var(--tx2);margin-top:8px}.v4r b{color:var(--gold)}
+.v4s{display:flex;align-items:center;gap:12px;background:#081210;border:2px solid var(--line);border-radius:14px;padding:11px 14px}
+.v4s>b{font-size:30px}.v4s strong{display:block;font-size:17px}.v4s span{font-size:13px;color:var(--tx2)}
+.v4s.hot{border-color:var(--red);background:rgba(255,92,108,.14)}.v4s.hot strong{color:var(--red)}
+.v4a{text-align:center;font-size:18px;color:var(--tx3);line-height:1.2;margin:2px 0}
+.ru{display:flex;gap:12px;align-items:center;margin:12px 0}
+.ru .un{width:34px;height:34px;border-radius:50%;background:var(--mint);color:#041A13;font-weight:900;font-size:18px;display:grid;place-items:center;flex-shrink:0}
+.ru strong{display:block;font-size:19px;line-height:1.35;color:var(--tx)}.ru span{font-size:13px;color:var(--tx2)}
+.up{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.up div{background:#081210;border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;font-size:12px;color:var(--tx2)}
+.up i{display:block;font-style:normal;font-size:18px;font-weight:900;color:var(--mint);margin-bottom:3px}
+.ux{background:rgba(229,193,88,.12);border:1px solid rgba(229,193,88,.4);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.55;margin-bottom:6px;color:var(--tx)}.ux b{color:var(--gold)}
+.ut{text-align:center;font-size:16px;font-weight:800;background:rgba(255,92,108,.14);border:1px solid var(--red);border-radius:12px;padding:10px;margin:8px 0 4px}
 .lure{background:linear-gradient(135deg,rgba(255,92,108,.2),rgba(229,193,88,.16));border:1px solid var(--red);border-radius:14px;padding:12px 14px;margin-bottom:10px;animation:lu 1.2s ease-in-out infinite}
 .lure b{display:block;font-size:14px;line-height:1.5;color:var(--gold)}.lure small{display:block;font-size:10px;color:var(--tx3);margin-top:4px}
 @keyframes lu{50%{box-shadow:0 0 18px rgba(255,92,108,.45)}}
@@ -160,7 +207,7 @@ html,body{overflow:hidden;height:100%}.lb{display:none}.logo span{white-space:no
 .bt.ai.on{background:rgba(255,92,108,.2);border-color:var(--red)}
 .bt:disabled{opacity:.5}
 .cm{color:#6FA391;font-style:italic}.cd{color:#E8F1EE}
-@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+@media (prefers-reduced-motion:reduce){*:not(#badgeS):not(#badgeS *){animation-duration:.01s!important;transition-duration:.01s!important}}
 .hero svg,.bimg svg{display:block;width:100%;height:100%}
 .ci{font-size:16px}.ci div{font-size:14px}.pp{font-size:13px}.pp.big{font-size:42px}
 .cp{margin-top:6px;font-size:10.5px;color:var(--tx3);letter-spacing:.2px}
@@ -209,6 +256,16 @@ html,body{overflow:hidden;height:100%}.lb{display:none}.logo span{white-space:no
 #s3 .btn{min-height:42px;padding:9px 14px;font-size:15px;border-radius:12px}
 #s3 .bot{padding-top:8px}
 #s3 .wdt{margin-top:8px;border:1px solid rgba(229,193,88,.5);color:var(--gold)}
+#s3 .lure{padding:6px 10px;margin-bottom:6px;border-radius:12px}
+#s3 .lure b{font-size:12.5px;line-height:1.35}
+#s3 .lure small{font-size:9px;margin-top:2px}
+#s3.tight .bimg{height:48px!important;margin-bottom:6px}
+#s3.tight .table{padding:6px 8px 8px;margin-bottom:6px}
+#s3 .bot{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;bottom:0;z-index:5;padding:8px 0 6px;background:linear-gradient(180deg,transparent,var(--bg) 12px)}
+#s3 .bot .btn{margin:0!important}
+#s3 #reveal,#s3 #next{grid-column:1/-1}
+#s3 #wdBtn.hide+#quit{grid-column:1/-1}
+#stage:has(#s3.on) .ft{display:none}
 .ft{padding:4px 12px 8px;font-size:10px}.cp{margin-top:2px}
 .wdg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
 .wdb{aspect-ratio:1.1;border-radius:16px;background:var(--el);border:2px solid var(--line2);color:var(--tx);font-size:15px;font-weight:800;line-height:1.4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;touch-action:manipulation}
@@ -263,20 +320,31 @@ html,body{overflow:hidden;height:100%}.lb{display:none}.logo span{white-space:no
 <section id="s4" class="screen">
  <span class="xr">⚡ X-RAY 모드 · 교육용 가상 콘솔</span>
  <h1>운이 아니라,<br>설계된 패배.</h1>
- <p class="sub">이번 결과를 정할 때 게임이 확인한 규칙입니다. (회색 // 줄은 설명)</p>
- <div class="term"><div class="th"><span>SERVER_CODE (설명 주석 포함)</span><span>READ-ONLY</span></div><div id="logs"></div></div>
- <div class="an"><h2>🔍 분석 1 · 연승 미끼와 설계된 패배</h2>
-  <ul><li><b>처음 세 판의 승리:</b> 처음 세 판은 무조건 이기도록 설정되어, “내가 흐름을 읽는다”는 <b>통제력의 착각</b>을 키웁니다.</li>
-  <li><b>5판 뒤 올인:</b> 5판 이상 한 다음 올인하면 무조건 지도록 미리 짜 둔 교육용 규칙입니다.</li></ul>
-  <div class="dis">※ 5판 뒤 올인 패배는 캠페인용으로 미리 정해 둔 연출이고, 그 외의 판은 무작위입니다. 합법 카지노의 바카라가 판돈에 따라 매번 인위적으로 조작된다는 뜻이 <b>아닙니다</b>. 다만 불법 사설 사이트는 결과를 조작해도 검증·신고할 방법이 없고, 합법 게임조차 아래의 <b>수학적 불리함</b> 때문에 오래 할수록 잃습니다.</div></div>
- <div class="an"><h2>📉 분석 2 · 이겨도 코인이 줄어드는 이유</h2>
-  <p>BANKER로 이기면 딴 돈에서 <b>5%를 수수료로 떼어 갑니다.</b></p>
-  <div class="ex"><span>① 10코인을 걸고 이기면</span><div class="r"><i>원래 받을 돈</i><b>+10</b></div><div class="r"><i>수수료 5%</i><b class="rr">−0.5</b></div><div class="r t"><i>실제로 받는 돈</i><b class="m">+9.5</b></div></div>
-  <div class="ex"><span>② 딱 반반(10번 이기고 10번 져도)</span><div class="r"><i>딴 돈 9.5 × 10번</i><b>+95</b></div><div class="r"><i>잃은 돈 10 × 10번</i><b>−100</b></div><div class="r t"><i>최종 결과</i><b class="rr">−5코인</b></div></div>
-  <p><b>한 줄 정리:</b> 이긴 횟수와 진 횟수가 같아도, 수수료 때문에 오래 할수록 코인이 줄어듭니다.</p></div>
- <div class="an"><h2>🧠 분석 3 · Near-miss의 함정</h2>
+ <p class="sub">딱 4가지만 보면 돼요 👇</p>
+ <div class="v4c"><div class="v4t">1️⃣ 방금 판은 왜 졌을까?</div>
+  <div class="v4f">
+   <div class="v4b" id="f1"><i>🎲</i><b id="f1t">0판</b><small>지금까지 한 판</small><em id="f1m"></em></div><span class="v4p">+</span>
+   <div class="v4b" id="f2"><i>🔥</i><b id="f2t">올인</b><small>이번 베팅</small><em id="f2m"></em></div><span class="v4p">=</span>
+   <div class="v4b" id="f3"><i>💥</i><b id="f3t">?</b><small>결과</small></div>
+  </div>
+  <div class="v4g" id="whyT"></div>
+  <div class="v4r">규칙: <b>5판 이상 + 올인 = 무조건 패배</b></div></div>
+ <div class="v4c"><div class="v4t">2️⃣ 이렇게 속여요</div>
+  <div class="v4s"><b>🎉</b><div><strong>처음 3판</strong><span>무조건 이겨요</span></div></div><div class="v4a">⬇</div>
+  <div class="v4s"><b>🎲</b><div><strong>그다음</strong><span>운에 맡겨요</span></div></div><div class="v4a">⬇</div>
+  <div class="v4s hot"><b>💥</b><div><strong>5판 뒤 올인</strong><span>무조건 져요</span></div></div>
+  <div class="v4g">이기게 해서 “나 잘하네?” 하고 믿게 한 뒤, <b>큰돈을 걸게</b> 만들어요.</div>
+  <div class="dis">※ 이 체험에만 있는 설정이에요. 진짜 카지노가 매번 조작한다는 뜻은 아니에요. 다만 불법 사이트는 조작해도 알 방법이 없어요.</div></div>
+ <div class="v4c"><div class="v4t">3️⃣ 이겨도 조금씩 손해</div>
+  <div class="v4f">
+   <div class="v4b"><i>🪙</i><b>+10</b><small>이기면 받을 돈</small></div><span class="v4p">➜</span>
+   <div class="v4b bad"><i>🏦</i><b>−0.5</b><small>수수료 5%</small></div><span class="v4p">➜</span>
+   <div class="v4b ok"><i>💰</i><b>+9.5</b><small>진짜 받는 돈</small></div>
+  </div>
+  <div class="v4g">10번 이기고 10번 져도<br><b class="rr">−5코인 손해!</b></div></div>
+ <div class="v4c"><div class="v4t">4️⃣ “아깝다!”에 속지 마요</div>
   <div class="nm"><div style="color:#7CC4FF">내 선택<b id="nmMe">6점</b></div><div class="rr" style="font-size:12px" id="nmD"></div><div style="color:#FF8E99">상대<b id="nmOp">7점</b></div></div>
-  <p><b>아슬아슬한 실패</b>는 이겼을 때와 비슷하게 뇌의 보상 회로를 자극해 “다음엔 딴다”는 착각을 만듭니다. 하지만 카드는 매 판 <b>독립 시행</b>이라 이전 결과가 다음 판 확률을 바꾸지 않습니다.</p></div>
+  <div class="v4g">아깝게 졌어도 <b>다음엔 이긴다는 뜻이 아니에요.</b><br>판마다 새로 시작해요.</div></div>
  <button id="to5" class="btn p">조작을 깨고 마지막 단계로 →</button>
 </section>
 
@@ -319,14 +387,18 @@ html,body{overflow:hidden;height:100%}.lb{display:none}.logo span{white-space:no
 <div id="freeze"><div style="font-size:44px">⚠️</div><div style="color:var(--red);font-weight:900;font-size:23px;margin:8px 0">ALL-IN 패배 — 보유 코인 0</div><p style="color:var(--tx2);font-size:14px;line-height:1.6">방금 패배가 정말 ‘운’이었을까요?<br>시스템 내부 로그를 스캔합니다…</p></div>
 
 <div class="mod" id="wd" role="dialog" aria-modal="true"><div class="mb" style="text-align:center">
- <div style="font-size:42px">🚫</div><h3 style="font-size:19px;margin:6px 0 8px">출금은 할 수 없어요</h3>
+ <div id="wdProc"><div style="font-size:42px">💸</div><h3 id="wdT" style="font-size:19px;margin:8px 0 4px"></h3><p style="font-size:12px;color:var(--tx2)">잠시만 기다려 주세요…</p><div class="bar" style="margin-top:16px;background:rgba(143,255,208,.15)"><i id="wdBar" style="width:0"></i></div></div>
+ <div id="wdRes" class="hide"><div style="font-size:42px">🚫</div><h3 style="font-size:19px;margin:6px 0 8px">출금할 수 없어요</h3>
  <p style="font-size:13.5px;color:var(--tx2);line-height:1.7">이 게임은 <b>교육용 체험</b>이라 코인을 출금할 수 없습니다.<br>가상 코인은 현금이나 상품으로 바뀌지 않아요.</p>
- <div class="wdg"><button class="wdb a" id="wdBack"><span>🎮</span>게임으로<br>돌아가기</button><button class="wdb b" id="wdMenu"><span>🏠</span>메뉴로<br>돌아가기</button></div></div></div>
-<div class="mod" id="rules" role="dialog" aria-modal="true"><div class="mb"><div class="mh"><h3>📖 초간단 바카라 규칙</h3><button class="x" data-close aria-label="닫기">×</button></div>
- <div style="font-size:13px;color:var(--tx2);line-height:1.7"><p>1. <b>PLAYER</b>와 <b>BANKER</b> 중 카드 합이 <b>9에 더 가까운 쪽</b>을 맞힙니다.</p>
- <p>2. A=1점, 2~9=숫자 그대로, 10·J·Q·K=0점. 합이 10 이상이면 <b>일의 자리</b>만 점수입니다. (7+6=13 → 3점)</p>
- <p>3. 원하는 만큼 판을 하며 버튼으로 <b>걸 코인</b>을 고릅니다. 이기면 건 만큼 더 받고 지면 잃어요. <b>올인</b>은 가진 코인 전부를 거는 것입니다. 코인이 0이 되거나 ‘그만하기’를 누르면 끝나요. (카드는 2장씩만 쓰는 단순화 버전입니다.)</p></div>
- <button class="btn p" style="margin-top:14px" data-close>확인했습니다</button></div></div>
+ <div class="wdg"><button class="wdb a" id="wdBack"><span>🎮</span>게임으로<br>돌아가기</button><button class="wdb b" id="wdMenu"><span>🏠</span>메뉴로<br>돌아가기</button></div></div></div></div>
+<div class="mod" id="rules" role="dialog" aria-modal="true"><div class="mb"><div class="mh"><h3>📖 게임 룰</h3><button class="x" data-close aria-label="닫기">×</button></div>
+ <div class="ru"><b class="un">1</b><div><strong>코인 걸고, 편 고르기</strong><span>PLAYER 🔵 또는 BANKER 🔴</span></div></div>
+ <div class="ru"><b class="un">2</b><div><strong>9에 더 가까운 쪽이 승리!</strong><span>카드 점수를 더해서 비교해요</span></div></div>
+ <div class="up"><div><i>A</i>1점</div><div><i>2~9</i>숫자 그대로</div><div><i>10 J Q K</i>0점</div></div>
+ <div class="ux">합이 10이 넘으면 <b>일의 자리만</b> 써요.<br>예) 7 + 6 = 13 → <b>3점</b></div>
+ <div class="ru"><b class="un">3</b><div><strong>이기면 +, 지면 −</strong><span>건 코인만큼 늘거나 줄어요</span></div></div>
+ <div class="ut">🔥 올인 = 가진 코인 전부 걸기</div>
+ <button class="btn p" style="margin-top:12px" data-close>확인했습니다</button></div></div>
 <div class="mod" id="hist" role="dialog" aria-modal="true"><div class="mb"><div class="mh"><h3>📊 나의 게임 기록</h3><button class="x" data-close aria-label="닫기">×</button></div>
  <div id="hl" style="font-size:13px;color:var(--tx2)"></div><button class="btn s" style="margin-top:14px" data-close>닫기</button></div></div>
 
@@ -508,8 +580,8 @@ function renderBets(){
  var lu=$("lure");
  if(S.coins>=15){
   if(!S.lureMsg||S.lureCoins!==S.coins){var M=["🔥 지금 흐름 최고예요! 올인하면 한 방에 3배! "+S.coins*3+"코인!","💰 "+S.coins+"코인, 3배로 불릴 절호의 기회! 지금 ALL-IN?","⚡ 연승 기회를 놓치지 마세요. 망설이면 흐름이 끊겨요!"];S.lureMsg=M[Math.floor(Math.random()*M.length)];S.lureCoins=S.coins}
-  lu.innerHTML="<b>"+S.lureMsg+"</b><small>※ ‘x3’ 같은 높은 배당 문구는 도박장이 올인을 부추길 때 쓰는 미끼 문구 예시입니다.</small>";lu.classList.remove("hide");a.classList.add("pu");a.innerHTML=a.textContent+' <span class="x3">x3</span>';
- }else lu.classList.add("hide");
+  lu.innerHTML="<b>"+S.lureMsg+"</b><small>※ ‘x3’ 같은 높은 배당 문구는 도박장이 올인을 부추길 때 쓰는 미끼 문구 예시입니다.</small>";lu.classList.remove("hide");a.classList.add("pu");a.innerHTML=a.textContent+' <span class="x3">x3</span>';$("s3").classList.add("tight");
+ }else{lu.classList.add("hide");$("s3").classList.remove("tight")}
 }
 $("bets").addEventListener("click",function(e){var b=e.target.closest(".bt");if(!b||S.busy||b.disabled)return;S.bet=+b.dataset.bet;sfx("chip");renderBets()});
 function setup(){
@@ -583,32 +655,25 @@ $("reveal").addEventListener("click",function(){
  },1250);
 });
 $("next").addEventListener("click",function(){setup()});
-$("wdBtn").addEventListener("click",function(){if(S.busy)return;open("wd")});
+$("wdBtn").addEventListener("click",function(){if(S.busy)return;
+ $("wdProc").classList.remove("hide");$("wdRes").classList.add("hide");
+ $("wdT").textContent="💰 "+S.coins+"코인 출금 중...";
+ var b=$("wdBar");b.style.transition="none";b.style.width="0";void b.offsetWidth;b.style.transition="width 2.4s linear";b.style.width="100%";
+ open("wd");
+ later(function(){$("wdProc").classList.add("hide");$("wdRes").classList.remove("hide");sfx("lose")},2600);
+});
 $("wdBack").addEventListener("click",closeAll);
 $("wdMenu").addEventListener("click",function(){closeAll();toHome()});
 $("quit").addEventListener("click",function(){if(S.busy||S.played<1)return;S.busy=true;go(4);logs()});
 $("start").addEventListener("click",function(){if(S.coins<=0){S.hist=[];S.played=0;S.won=false;coins(5)}S.bet=1;S.last=null;setup();go(3)});
 /* STEP4 */
 function logs(){
- var l=S.last||{me:0,op:0,bet:0,allin:false,trap:false},prior=S.played-1,
- won=S.hist.length&&S.hist[S.hist.length-1].result==="WIN",E="";
- var why=l.trap?"두 조건이 모두 맞아서, 이번 결과는 ‘무조건 패배’로 정해졌습니다.":
-  (won?"마지막 판은 무작위로 이겼습니다. 5판 뒤 올인했다면 무조건 졌을 거예요.":
-  (l.allin?"올인이었지만 아직 5판 전이라 함정이 발동하지 않았습니다.":"올인이 아니어서 함정 없이 무작위로 정해졌습니다."));
- var L=[
- ["// 서버가 확인하는 규칙은 딱 하나입니다.","cm"],
- ["if (이전에 한 판 수 >= 5 && 올인) → 무조건 LOSE","cd"],
- [E,""],
- ["[CHECK] 이번 판 전에 한 판 수 = "+prior+(prior>=5?" → 5판 이상 ✔":" → 5판 미만 ✘"),prior>=5?"go":"m"],
- ["[CHECK] 올인 여부 → "+(l.allin?"올인 ✔":"올인 아님 ✘"),l.allin?"go":"m"],
- ["[RESULT] "+why,l.trap?"rr":"m"]
- ];
- if(l.trap)L.push(["[LOG] PRESET SEQUENCE DETECTED (사전 설정 패배)","rr"]);
- var c=$("logs");c.innerHTML="";
- L.forEach(function(x,i){
-  var d=document.createElement("div");d.className="ll "+x[1];d.textContent=x[0]||"\u00a0";c.appendChild(d);
-  later(function(){d.classList.add("v")},100+i*350);
- });
+ var l=S.last||{me:0,op:0,bet:0,allin:false,trap:false},prior=S.played-1,five=prior>=5,
+ won=S.hist.length&&S.hist[S.hist.length-1].result==="WIN";
+ $("f1t").textContent=prior+"판";$("f1m").textContent=five?"5판 이상 ✔":"5판 안 됨 ✘";$("f1").className="v4b "+(five?"ok":"no");
+ $("f2t").textContent=l.allin?"올인":"일반";$("f2m").textContent=l.allin?"전부 걸었어요 ✔":"전부는 아님 ✘";$("f2").className="v4b "+(l.allin?"ok":"no");
+ $("f3t").textContent=l.trap?"무조건 패배":(won?"운으로 승리":"운에 맡김");$("f3").className="v4b "+(l.trap?"bad":"no");
+ $("whyT").textContent=l.trap?"둘 다 ✔ → 무엇을 골라도 졌어요!":(won?"이번엔 운으로 이겼어요.":"조건이 안 맞아서 운에 맡겨졌어요.");
  $("nmMe").textContent=l.me+"점";$("nmOp").textContent=l.op+"점";
  $("nmD").innerHTML=l.me<l.op?"단 "+(l.op-l.me)+"점 차<br>패배!":"마지막 판은<br>승리";
 }
@@ -692,9 +757,16 @@ $("home").addEventListener("click",toHome);$("back").addEventListener("click",go
 function top0(){window.scrollTo(0,0);var a=$("app");if(a)a.scrollTop=0}
 function fit(){var st=$("stage"),w=window.innerWidth,h=window.innerHeight,sc=Math.min(w/440,h/782.22);window.__sc=sc;st.classList.add("fx");st.style.transform="translate(-50%,-50%) scale("+sc+")"}
 window.addEventListener("resize",fit);fit();
-function burst(){var b=$("badgeS");for(var i=0;i<26;i++){var e=document.createElement("i"),a=Math.random()*6.28,r=90+Math.random()*130;e.className="sp";
- e.style.setProperty("--dx",Math.cos(a)*r+"px");e.style.setProperty("--dy",Math.sin(a)*r+"px");e.style.animationDelay=Math.random()*.3+"s";e.style.background=i%3?"#E5C158":"#8FFFD0";b.appendChild(e);
- setTimeout(function(x){return function(){x.remove()}}(e),2200)}}
+function burst(){
+ var b=$("badgeS"),art=$("badgeArt");b.style.position="relative";
+ var cx=art.offsetLeft+art.offsetWidth/2,cy=art.offsetTop+art.offsetHeight/2,cols=["#E5C158","#8FFFD0","#FFFFFF"];
+ function mk(c,css){var e=document.createElement("i");e.className=c;e.style.left=cx+"px";e.style.top=cy+"px";if(css)for(var k in css)e.style.setProperty(k,css[k]);b.appendChild(e);return e}
+ function rm(e,ms){setTimeout(function(){e.remove()},ms)}
+ mk("bsg",{animationDelay:".75s"});
+ for(var i=0;i<42;i++){var z=8+Math.random()*10,e=mk("bsp in",{"--a":(Math.random()*360)+"deg","--r":(180+Math.random()*180)+"px",width:z+"px",height:z+"px",background:cols[i%3],animationDelay:(Math.random()*.5)+"s"});rm(e,1900)}
+ [.95,1.2].forEach(function(d){var r=mk("bsr",{animationDelay:d+"s"});rm(r,2600)});
+ setTimeout(function(){for(var j=0;j<34;j++){var a=Math.random()*6.28,r=110+Math.random()*170,z=8+Math.random()*10,e=mk("bsp out",{"--dx":Math.cos(a)*r+"px","--dy":Math.sin(a)*r+"px",width:z+"px",height:z+"px",background:cols[j%3],animationDelay:(Math.random()*.25)+"s"});rm(e,2000)}},950);
+}
 function badgeRaw(w){
  var h=Math.round(w*245/240),Lv="",i,t,x,y,r;
  for(i=0;i<9;i++){t=(105+i*13)*Math.PI/180;
@@ -720,9 +792,12 @@ go(1);
 })();
 </script>
 <!-- ▼ 도박예방단 메인 화면으로 가기 버튼 -->
-<style>#dybHome{position:fixed;right:1.5vmin;bottom:calc(1.5vmin + env(safe-area-inset-bottom,0px));z-index:2147483000;padding:.45em .9em;border-radius:999px;border:2px solid rgba(255,210,90,.85);background:rgba(10,10,10,.75);color:#ffe27a;font:800 max(12px,min(2.4vw,1.35vh))/1.2 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 0 14px rgba(255,200,60,.45);opacity:.9}#dybHome:hover{opacity:1;box-shadow:0 0 24px rgba(255,200,60,.8)}</style>
+<style>#dybHome{position:fixed;right:1.5vmin;bottom:calc(1.5vmin + env(safe-area-inset-bottom,0px));z-index:2147483000;padding:.45em .9em;border-radius:999px;border:2px solid rgba(255,210,90,.85);background:rgba(10,10,10,.75);color:#ffe27a;font:800 max(12px,min(2.4vw,1.35vh))/1.2 "Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;cursor:pointer;box-shadow:0 0 14px rgba(255,200,60,.45);opacity:.9}#dybHome:hover{opacity:1;box-shadow:0 0 24px rgba(255,200,60,.8)}
+/* 게임 상단바 오른쪽 버튼 묶음(← 🏠 🔊) 맨 앞에 배치 — 하단 '진영 선택' 버튼과 겹치지 않음 */
+header .hr>#dybHome{position:static;box-sizing:border-box;height:30px;padding:0 12px;margin-right:8px;font-size:12px;white-space:nowrap;box-shadow:0 0 10px rgba(255,200,60,.4)}
+@media (max-width:420px){header .hr>#dybHome{font-size:10px;padding:0 8px;margin-right:6px}}</style>
 <button type="button" id="dybHome" aria-label="도박예방단 메인 화면으로">🏠 도박예방단</button>
-<script>(function(){document.getElementById('dybHome').addEventListener('click',function(e){e.stopPropagation();if(window.top!==window){window.parent.postMessage({dyb:'home'},'*');return;}if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(_){}window.close();}setTimeout(function(){location.href='index.html';},150);});})();</script>
+<script>(function(){var hr=document.querySelector('header .hr');if(hr)hr.insertBefore(document.getElementById('dybHome'),hr.firstChild);document.getElementById('dybHome').addEventListener('click',function(e){e.stopPropagation();if(window.top!==window){window.parent.postMessage({dyb:'home'},'*');return;}if(window.opener&&!window.opener.closed){try{window.opener.focus();}catch(_){}window.close();}setTimeout(function(){location.href='index.html';},150);});})();</script>
 <!-- ▲ 도박예방단 메인 화면으로 가기 버튼 -->
 </body>
 </html>
