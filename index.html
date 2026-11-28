@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, initial-scale=1.0">
+<title>도박예방단</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  body {
+    display: flex; align-items: center; justify-content: center;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    user-select: none;
+  }
+  /* 1080 x 1920 고정 화면 (창 크기에 맞춰 비율 유지 축소/확대) */
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1080px; height: 1920px;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+    background: radial-gradient(ellipse at 50% 35%, #12261f 0%, #050807 60%, #000 100%);
+    color: #f3f6f4;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 56px;
+    padding: 80px 60px;
+    overflow: hidden;
+  }
+  #stage > *:not(.fx) { position: relative; z-index: 2; }
+
+  /* ── 비트 연출 레이어 ── */
+  .fx { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+  #beams {
+    left: 50%; top: 35%; width: 3000px; height: 3000px; inset: auto;
+    margin: -1500px 0 0 -1500px;
+    /* 무지개 빛줄기 — 회전 + 색상 순환 */
+    background: repeating-conic-gradient(from 0deg,
+      rgba(255, 60, 60,.22) 0deg 5deg,   transparent 5deg 12deg,
+      rgba(255,170, 40,.22) 12deg 17deg, transparent 17deg 24deg,
+      rgba(255,240, 60,.22) 24deg 29deg, transparent 29deg 36deg,
+      rgba( 60,230,110,.22) 36deg 41deg, transparent 41deg 48deg,
+      rgba( 60,160,255,.22) 48deg 53deg, transparent 53deg 60deg,
+      rgba(170, 80,255,.22) 60deg 65deg, transparent 65deg 72deg);
+    animation: spin 10s linear infinite, hue 4s linear infinite;
+    opacity: .75;
+  }
+  #beams2 {
+    left: 50%; top: 70%; width: 3000px; height: 3000px; inset: auto;
+    margin: -1500px 0 0 -1500px;
+    background: repeating-conic-gradient(from 20deg,
+      rgba(255,80,200,.14) 0deg 4deg, transparent 4deg 20deg,
+      rgba(80,255,240,.14) 20deg 24deg, transparent 24deg 40deg);
+    animation: spinRev 7s linear infinite, hue 3s linear infinite reverse;
+    mix-blend-mode: screen;
+  }
+  @keyframes spin    { to { transform: rotate(360deg); } }
+  @keyframes spinRev { to { transform: rotate(-360deg); } }
+  @keyframes hue     { to { filter: hue-rotate(360deg); } }
+  /* 떠다니는 무지개 조명 */
+  .orb {
+    position: absolute; width: 520px; height: 520px; border-radius: 50%;
+    filter: blur(70px); opacity: .5; mix-blend-mode: screen;
+    animation: hueBlur 5s linear infinite;
+  }
+  @keyframes hueBlur { from { filter: blur(70px) hue-rotate(0deg); } to { filter: blur(70px) hue-rotate(360deg); } }
+  #flash {
+    background: radial-gradient(circle at 50% 40%, rgba(143,240,204,.45), transparent 60%);
+    opacity: 0;
+  }
+  #flash.hit { animation: flash .35s ease-out; }
+  #flash.hit2 { animation: flash2 .35s ease-out; }
+  @keyframes flash  { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes flash2 { from { opacity: 1; } to { opacity: 0; } }
+  #strobe { background: #fff; opacity: 0; mix-blend-mode: overlay; }
+  #strobe.on { animation: strobe .12s steps(2) 1; }
+  @keyframes strobe { 0% { opacity: .55; } 100% { opacity: 0; } }
+
+  header { text-align: center; transition: transform .08s; }
+  header.pump { transform: scale(1.045); }
+  /* 제목 뒤 어두운 받침 — 화려한 배경 위에서도 글씨가 또렷하게 */
+  header { position: relative; }
+  header::before {
+    content: ""; position: absolute; left: 50%; top: 45%;
+    width: 1200px; height: 520px; transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.75) 0%, rgba(0,0,0,.45) 45%, transparent 72%);
+    z-index: -1;
+  }
+  h1 {
+    font-size: 196px;
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    line-height: 1.05;
+    white-space: nowrap;
+    /* 번쩍이는 황금 글씨 (빛이 좌→우로 지나감) */
+    background: linear-gradient(100deg,
+      #a8741a 0%, #ffd35a 18%, #fff7d1 28%, #ffd35a 38%, #c98b1e 50%,
+      #ffe27a 62%, #ffffff 70%, #ffe27a 78%, #b07a1c 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-stroke: 3px rgba(255, 240, 190, .9);
+    filter:
+      drop-shadow(0 6px 0 #5a3a05)
+      drop-shadow(0 12px 18px rgba(0,0,0,.9))
+      drop-shadow(0 0 30px rgba(255, 200, 60, .85))
+      drop-shadow(0 0 70px rgba(255, 120, 200, .5));
+    animation: shine 2.6s linear infinite, glowHue 6s linear infinite;
+  }
+  @keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+  /* 바깥 빛 번짐이 무지개색으로 천천히 변함 */
+  @keyframes glowHue {
+    0%   { filter: drop-shadow(0 6px 0 #5a3a05) drop-shadow(0 12px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,200,60,.9)) drop-shadow(0 0 70px rgba(255, 60,120,.6)); }
+    33%  { filter: drop-shadow(0 6px 0 #5a3a05) drop-shadow(0 12px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,200,60,.9)) drop-shadow(0 0 70px rgba( 60,200,255,.6)); }
+    66%  { filter: drop-shadow(0 6px 0 #5a3a05) drop-shadow(0 12px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,200,60,.9)) drop-shadow(0 0 70px rgba(140,255,120,.6)); }
+    100% { filter: drop-shadow(0 6px 0 #5a3a05) drop-shadow(0 12px 18px rgba(0,0,0,.9)) drop-shadow(0 0 30px rgba(255,200,60,.9)) drop-shadow(0 0 70px rgba(255, 60,120,.6)); }
+  }
+  /* 부제 — 네온사인 캡슐 + 글자별 물결 + 무지개 네온 */
+  .subtitle {
+    display: inline-block;
+    margin-top: 40px;
+    padding: 22px 50px 26px;
+    font-size: 58px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: #fff;
+    border-radius: 999px;
+    background: linear-gradient(180deg, rgba(20,0,30,.75), rgba(0,0,0,.75));
+    border: 4px solid #ff4fd8;
+    box-shadow:
+      0 0 calc(var(--glow, 10px) + 8px) #ff4fd8,
+      0 0 calc(var(--glow, 10px) * 3) rgba(255,79,216,.6),
+      inset 0 0 22px rgba(255,79,216,.55);
+    animation: neonHue 5s linear infinite;
+  }
+  @keyframes neonHue { to { filter: hue-rotate(360deg); } }
+  .subtitle .ch {
+    display: inline-block;
+    text-shadow:
+      0 0 6px #fff,
+      0 0 14px #ff4fd8,
+      0 0 28px #ff4fd8,
+      0 0 46px #8a2be2;
+    animation: wave 1.8s ease-in-out infinite;
+    animation-delay: calc(var(--i) * 0.08s);
+  }
+  @keyframes wave {
+    0%, 100% { transform: translateY(0); }
+    25%      { transform: translateY(-14px); }
+    50%      { transform: translateY(0); }
+  }
+  /* '도박' 두 글자 강조: 금색 + 네온 깜빡임 */
+  .subtitle .hot {
+    color: #ffe27a;
+    text-shadow: 0 0 6px #fff, 0 0 16px #ffc93c, 0 0 34px #ff8a00, 0 0 54px #ff3b3b;
+    animation: wave 1.8s ease-in-out infinite, flicker 3.2s linear infinite;
+    animation-delay: calc(var(--i) * 0.08s), 0s;
+  }
+  @keyframes flicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+    20%, 24%, 55% { opacity: .35; }
+  }
+  .logos { display: flex; flex-direction: column; align-items: center; gap: 44px; }
+  .logo-row { display: flex; align-items: center; justify-content: center; gap: 40px; }
+  .logo-link {
+    display: block;
+    cursor: pointer;
+    border-radius: 32px;
+    transition: transform .25s ease, filter .25s ease;
+    filter: drop-shadow(0 0 24px rgba(110, 240, 190, 0.18));
+  }
+  .logo-link:hover, .logo-link:focus-visible {
+    transform: scale(1.04);
+    filter: drop-shadow(0 0 44px rgba(110, 240, 190, 0.45));
+    outline: none;
+  }
+  .logo-link img { width: 100%; height: auto; display: block; border-radius: 32px; }
+  .hint {
+    font-size: 40px;
+    color: #9aa8a2;
+    letter-spacing: 0.04em;
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  @keyframes blink { 50% { opacity: .35; } }
+
+  /* 음소거 버튼 */
+  #mute {
+    position: absolute !important; right: 40px; bottom: 40px; z-index: 5 !important;
+    width: 110px; height: 110px; border-radius: 50%;
+    border: 3px solid rgba(143,240,204,.6); background: rgba(0,0,0,.5);
+    color: #8ff0cc; font-size: 52px; cursor: pointer;
+  }
+
+  /* 금가루·동전 캔버스 */
+  /* 배경 도박 소품 (바카라·사다리·룰렛·주사위·칩·슬롯) */
+  .prop { position: absolute; opacity: .42; filter: drop-shadow(0 0 18px rgba(0,0,0,.8)); }
+  .prop svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .float  { animation: floatA 6s ease-in-out infinite; }
+  .float2 { animation: floatB 7.5s ease-in-out infinite; }
+  .spin   { animation: spin 18s linear infinite; }
+  @keyframes floatA { 50% { transform: translateY(-26px) rotate(4deg); } }
+  @keyframes floatB { 50% { transform: translateY(22px) rotate(-5deg); } }
+  .ladder-trace { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: trace 3.6s ease-in-out infinite; }
+  @keyframes trace { 0% { stroke-dashoffset: 1400; } 70%, 100% { stroke-dashoffset: 0; } }
+  .slot-reel { animation: reel .25s linear infinite; }
+  @keyframes reel { 50% { transform: translateY(-6px); } }
+  /* z-index 1 → 제목·부제·로고(z-index 2) 뒤로 지나감 */
+  #gold { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; z-index: 1; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="fx" id="beams"></div>
+  <div class="fx" id="beams2"></div>
+  <div class="fx" id="orbs">
+    <div class="orb" style="background:#ff3b6b"></div>
+    <div class="orb" style="background:#ffd23b"></div>
+    <div class="orb" style="background:#3bffb0"></div>
+    <div class="orb" style="background:#3b8bff"></div>
+    <div class="orb" style="background:#b33bff"></div>
+  </div>
+  <div class="fx" id="props"></div>
+  <div class="fx" id="flash"></div>
+  <div class="fx" id="strobe"></div>
+
+  <header id="hdr">
+    <h1>도박예방단</h1>
+    <p class="subtitle">빠져 나올 수 없는 도박의 세계</p>
+  </header>
+
+  <div class="logos">
+    <div class="logo-row">
+      <a class="logo-link" href="play.html?g=allin" style="width:440px" aria-label="ALL-IN 게임 시작 (새 창 전체화면)">
+        <img src="logo-allin.png" alt="ALL-IN : 판의 이면 — 도박 예방 체험 게임">
+      </a>
+      <a class="logo-link" href="play.html?g=stop" style="width:470px" aria-label="멈춤 — 도박 예방 캠페인 열기 (새 창 전체화면)">
+        <img src="logo-stop.png" alt="멈춤 — 도박 예방 캠페인">
+      </a>
+    </div>
+    <a class="logo-link" href="play.html?g=prob" style="width:900px" aria-label="확률 체험 놀이터 열기 (새 창 전체화면)">
+      <img src="logo-prob.png" alt="이길 것 같아? — 확률 체험 게임">
+    </a>
+  </div>
+  <p class="hint">▲ 이미지를 터치하면 시작됩니다</p>
+
+  <canvas id="gold" class="fx" width="1080" height="1920"></canvas>
+  <button id="mute" type="button" aria-label="음악 끄기/켜기">🔊</button>
+</div>
+
+<script>
+/* ───────── 배경 도박 이미지 (SVG로 직접 그림) ───────── */
+(function () {
+  var F = 'font-family="Pretendard, Malgun Gothic, sans-serif" font-weight="900"';
+
+  // 트럼프 카드
+  function card(rank, suit, red) {
+    var c = red ? '#e0203a' : '#111';
+    return '<svg viewBox="0 0 140 200"><rect x="2" y="2" width="136" height="196" rx="14" fill="#fff" stroke="#d4af37" stroke-width="4"/>' +
+      '<text x="14" y="42" ' + F + ' font-size="36" fill="' + c + '">' + rank + '</text>' +
+      '<text x="16" y="72" font-size="28" fill="' + c + '">' + suit + '</text>' +
+      '<text x="70" y="138" text-anchor="middle" font-size="84" fill="' + c + '">' + suit + '</text>' +
+      '<text x="126" y="186" text-anchor="end" ' + F + ' font-size="36" fill="' + c + '" transform="rotate(180 112 172)">' + rank + '</text></svg>';
+  }
+
+  // 룰렛 휠
+  function roulette() {
+    var s = '<svg viewBox="-110 -110 220 220" class="spin"><circle r="108" fill="#5a3a12" stroke="#d4af37" stroke-width="6"/>';
+    for (var i = 0; i < 37; i++) {
+      var a1 = i / 37 * Math.PI * 2, a2 = (i + 1) / 37 * Math.PI * 2;
+      var col = i === 0 ? '#0a8a3a' : (i % 2 ? '#c8102e' : '#111');
+      s += '<path d="M0 0 L' + (Math.cos(a1) * 96).toFixed(1) + ' ' + (Math.sin(a1) * 96).toFixed(1) +
+           ' A96 96 0 0 1 ' + (Math.cos(a2) * 96).toFixed(1) + ' ' + (Math.sin(a2) * 96).toFixed(1) + 'Z" fill="' + col + '" stroke="#d4af37" stroke-width=".8"/>';
+    }
+    s += '<circle r="58" fill="#3a2408" stroke="#d4af37" stroke-width="4"/><circle r="20" fill="#d4af37"/>' +
+         '<path d="M0 -50 L6 0 L0 50 L-6 0Z M-50 0 L0 6 L50 0 L0 -6Z" fill="#ffe27a"/>' +
+         '<circle cx="0" cy="-82" r="7" fill="#fff"/></svg>';
+    return s;
+  }
+
+  // 바카라 테이블
+  function baccarat() {
+    return '<svg viewBox="0 0 800 330">' +
+      '<path d="M20 40 Q400 -30 780 40 L760 300 Q400 340 40 300Z" fill="#0b5d32" stroke="#d4af37" stroke-width="8"/>' +
+      '<path d="M70 95 Q400 40 730 95" fill="none" stroke="#ffe27a" stroke-width="3"/>' +
+      '<path d="M90 175 Q400 125 710 175" fill="none" stroke="#ffe27a" stroke-width="3"/>' +
+      '<text x="400" y="80" text-anchor="middle" ' + F + ' font-size="34" fill="#ffe27a" letter-spacing="6">TIE  8 : 1</text>' +
+      '<text x="400" y="150" text-anchor="middle" ' + F + ' font-size="48" fill="#ff5a6e" letter-spacing="10">BANKER</text>' +
+      '<text x="400" y="235" text-anchor="middle" ' + F + ' font-size="48" fill="#6ab8ff" letter-spacing="10">PLAYER</text>' +
+      '<text x="400" y="290" text-anchor="middle" ' + F + ' font-size="30" fill="#fff" opacity=".85">BACCARAT · 바카라</text></svg>';
+  }
+
+  // 사다리 게임 (좌/우 출발 → 홀/짝)
+  function ladder() {
+    return '<svg viewBox="0 0 260 520">' +
+      '<g stroke="#5ad1ff" stroke-width="10" stroke-linecap="round">' +
+      '<line x1="50" y1="70" x2="50" y2="450"/><line x1="210" y1="70" x2="210" y2="450"/>' +
+      '<line x1="50" y1="150" x2="210" y2="150"/><line x1="50" y1="260" x2="210" y2="260"/><line x1="50" y1="370" x2="210" y2="370"/></g>' +
+      '<path class="ladder-trace" d="M50 70 V150 H210 V260 H50 V370 H210 V450" fill="none" stroke="#ffd23b" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="40" r="30" fill="#1a3cff"/><text x="50" y="52" text-anchor="middle" ' + F + ' font-size="32" fill="#fff">좌</text>' +
+      '<circle cx="210" cy="40" r="30" fill="#ff1a4a"/><text x="210" y="52" text-anchor="middle" ' + F + ' font-size="32" fill="#fff">우</text>' +
+      '<circle cx="50" cy="482" r="30" fill="#1a3cff"/><text x="50" y="494" text-anchor="middle" ' + F + ' font-size="32" fill="#fff">홀</text>' +
+      '<circle cx="210" cy="482" r="30" fill="#ff1a4a"/><text x="210" y="494" text-anchor="middle" ' + F + ' font-size="32" fill="#fff">짝</text></svg>';
+  }
+
+  // 주사위
+  function die(n) {
+    var P = { 1: [[50, 50]], 3: [[25, 25], [50, 50], [75, 75]], 5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]],
+              6: [[25, 22], [75, 22], [25, 50], [75, 50], [25, 78], [75, 78]] }[n];
+    var s = '<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="20" fill="#fff" stroke="#c9a227" stroke-width="4"/>';
+    P.forEach(function (p) { s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="9" fill="' + (n === 1 ? '#d0102a' : '#111') + '"/>'; });
+    return s + '</svg>';
+  }
+
+  // 카지노 칩 더미
+  function chips() {
+    var s = '<svg viewBox="0 0 200 220">', cols = ['#c8102e', '#111', '#1a5cff', '#0a8a3a', '#c8102e'];
+    for (var i = 0; i < 5; i++) {
+      var y = 180 - i * 26;
+      s += '<ellipse cx="100" cy="' + (y + 10) + '" rx="80" ry="28" fill="#000" opacity=".4"/>' +
+           '<ellipse cx="100" cy="' + y + '" rx="80" ry="28" fill="' + cols[i] + '" stroke="#fff" stroke-width="8" stroke-dasharray="16 14"/>';
+    }
+    return s + '<ellipse cx="100" cy="76" rx="44" ry="15" fill="none" stroke="#ffe27a" stroke-width="3"/>' +
+      '<text x="100" y="84" text-anchor="middle" ' + F + ' font-size="22" fill="#fff">500</text></svg>';
+  }
+
+  // 슬롯머신 777
+  function slot() {
+    return '<svg viewBox="0 0 240 280"><rect x="10" y="30" width="200" height="230" rx="24" fill="#b0121f" stroke="#ffd23b" stroke-width="6"/>' +
+      '<rect x="40" y="6" width="140" height="44" rx="14" fill="#ffd23b"/><text x="110" y="38" text-anchor="middle" ' + F + ' font-size="28" fill="#b0121f">JACKPOT</text>' +
+      '<rect x="30" y="80" width="160" height="90" rx="10" fill="#fff"/>' +
+      '<g class="slot-reel"><text x="57" y="148" text-anchor="middle" ' + F + ' font-size="60" fill="#d0102a">7</text>' +
+      '<text x="110" y="148" text-anchor="middle" ' + F + ' font-size="60" fill="#d0102a">7</text>' +
+      '<text x="163" y="148" text-anchor="middle" ' + F + ' font-size="60" fill="#d0102a">7</text></g>' +
+      '<rect x="210" y="90" width="12" height="80" fill="#888"/><circle cx="216" cy="82" r="16" fill="#ff2a2a"/>' +
+      '<rect x="50" y="195" width="120" height="40" rx="8" fill="#2a0005"/></svg>';
+  }
+
+  // [html, left, top, width, height, 회전, 애니메이션]
+  var items = [
+    [roulette(),           -70,   30, 380, 380,   0, 'float'],
+    [card('A', '♠', 0),     760,   60, 150, 214, -14, 'float2'],
+    [card('K', '♥', 1),     850,  100, 150, 214,  10, 'float'],
+    [card('9', '♦', 1),     800,  170, 150, 214,  28, 'float2'],
+    [ladder(),               10,  760, 230, 460,  -6, 'float2'],
+    [die(6),                850,  820, 150, 150,  18, 'float'],
+    [die(5),                900,  990, 120, 120, -22, 'float2'],
+    [slot(),                820, 1230, 230, 270,   8, 'float'],
+    [chips(),                20, 1330, 200, 220,  -8, 'float'],
+    [baccarat(),            130, 1540, 800, 330,   0, 'float2'],
+    [card('8', '♣', 0),      60, 1600, 120, 172, -24, 'float'],
+    [card('Q', '♦', 1),     900, 1640, 120, 172,  20, 'float2'],
+    [die(1),                 80,  560, 100, 100,  30, 'float'],
+    [die(3),                930,  560, 100, 100, -18, 'float2']
+  ];
+  var html = '';
+  items.forEach(function (it, n) {
+    html += '<div class="prop ' + it[6] + '" style="left:' + it[1] + 'px;top:' + it[2] + 'px;width:' + it[3] +
+            'px;height:' + it[4] + 'px;animation-delay:-' + (n * .7) + 's"><div style="width:100%;height:100%;transform:rotate(' +
+            it[5] + 'deg)">' + it[0] + '</div></div>';
+  });
+  document.getElementById('props').innerHTML = html;
+})();
+
+/* ───────── 부제 글자를 한 글자씩 나눠 물결 효과 ───────── */
+(function () {
+  var el = document.querySelector('.subtitle'), text = el.textContent, html = '', i = 0;
+  var hotStart = text.indexOf('도박의');   // 두 번째 '도박' 강조
+  for (var k = 0; k < text.length; k++) {
+    var c = text[k];
+    if (c === ' ') { html += '<span class="ch" style="--i:' + i++ + '">&nbsp;</span>'; continue; }
+    var hot = k >= hotStart && k < hotStart + 2;
+    html += '<span class="ch' + (hot ? ' hot' : '') + '" style="--i:' + i++ + '">' + c + '</span>';
+  }
+  el.setAttribute('aria-label', text);
+  el.innerHTML = html;
+})();
+
+/* ───────── 1080x1920 화면 맞춤 ───────── */
+function fit() {
+  var s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+  document.getElementById('stage').style.setProperty('--s', s);
+}
+window.addEventListener('resize', fit);
+fit();
+
+/* ───────── 현란한 음악 (Web Audio 신스, 파일 없이 실시간 생성) ───────── */
+var Music = (function () {
+  var ctx, master, comp, duck, delay, fb, noiseBuf;
+  var BPM = 132, STEP = 60 / BPM / 4;          // 16분음표 길이
+  var step = 0, nextTime = 0, timer = null, muted = false;
+  var onBeat = function () {};
+
+  // 진행: Am - F - C - G (각 1마디), 반음 번호(MIDI)
+  var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  var ROOTS  = [45, 41, 48, 43];
+  var ARP    = [0, 1, 2, 1, 2, 0, 2, 1, 0, 2, 1, 2, 0, 1, 2, 2]; // 아르페지오 패턴
+  var OCT    = [12, 12, 12, 24, 12, 24, 24, 12, 12, 12, 24, 24, 12, 24, 24, 36];
+  var LEAD   = [76, 0, 76, 79, 0, 81, 79, 0, 76, 0, 74, 72, 0, 74, 76, 0,   // 4마디 리드 멜로디
+                77, 0, 77, 76, 0, 74, 72, 0, 72, 0, 72, 74, 0, 76, 72, 0,
+                72, 0, 76, 79, 0, 84, 83, 0, 79, 0, 76, 79, 0, 83, 84, 0,
+                83, 0, 79, 83, 0, 86, 84, 83, 79, 0, 81, 83, 84, 86, 88, 91];
+
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+
+  function init() {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 6; comp.attack.value = .003; comp.release.value = .2;
+    master = ctx.createGain(); master.gain.value = .85;
+    comp.connect(master); master.connect(ctx.destination);
+
+    // 사이드체인 펌핑용 버스 (킥 때마다 눌렸다 올라옴)
+    duck = ctx.createGain(); duck.connect(comp);
+
+    // 핑퐁 딜레이
+    delay = ctx.createDelay(1); delay.delayTime.value = STEP * 3;
+    fb = ctx.createGain(); fb.gain.value = .38;
+    var dlo = ctx.createBiquadFilter(); dlo.type = 'lowpass'; dlo.frequency.value = 4500;
+    delay.connect(dlo); dlo.connect(fb); fb.connect(delay); dlo.connect(duck);
+
+    noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    var d = noiseBuf.getChannelData(0);
+    for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+
+  function env(g, t, a, peak, dec) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + a);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
+  }
+
+  function kick(t) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.exponentialRampToValueAtTime(42, t + .12);
+    env(g, t, .002, 1.1, .38);
+    o.connect(g); g.connect(comp); o.start(t); o.stop(t + .45);
+    // 펌핑
+    duck.gain.cancelScheduledValues(t);
+    duck.gain.setValueAtTime(.15, t);
+    duck.gain.linearRampToValueAtTime(1, t + STEP * 3.2);
+  }
+
+  function noise(t, type, freq, peak, dec, q) {
+    var s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    var f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; if (q) f.Q.value = q;
+    var g = ctx.createGain(); env(g, t, .001, peak, dec);
+    s.connect(f); f.connect(g); g.connect(comp);
+    s.start(t); s.stop(t + dec + .05);
+  }
+  function hat(t, open) { noise(t, 'highpass', 8000, open ? .22 : .12, open ? .18 : .04); }
+  function clap(t) {
+    noise(t, 'bandpass', 1600, .5, .14, 1.2);
+    noise(t + .012, 'bandpass', 1600, .4, .16, 1.2);
+    noise(t + .024, 'bandpass', 1400, .35, .2, 1.2);
+  }
+
+  function saw(t, midi, dur, vol, cutoff, dest, detunes, type) {
+    var f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(cutoff * 2.5, t);
+    f.frequency.exponentialRampToValueAtTime(cutoff, t + dur * .8);
+    var g = ctx.createGain(); env(g, t, .005, vol, dur);
+    f.connect(g); g.connect(dest);
+    (detunes || [0]).forEach(function (dt) {
+      var o = ctx.createOscillator(); o.type = type || 'sawtooth';
+      o.frequency.value = hz(midi); o.detune.value = dt;
+      o.connect(f); o.start(t); o.stop(t + dur + .05);
+    });
+    return g;
+  }
+
+  function riser(t, len) {
+    var s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 4;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(9000, t + len);
+    var g = ctx.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + len);
+    g.gain.linearRampToValueAtTime(0, t + len + .02);
+    s.connect(f); f.connect(g); g.connect(comp); s.start(t); s.stop(t + len + .05);
+  }
+
+  function schedule(s, t) {
+    var bar = Math.floor(s / 16) % 4, i = s % 16, loop = Math.floor(s / 64);
+    var chord = CHORDS[bar], root = ROOTS[bar];
+    var drop = loop % 2 === 1;  // 짝수 루프=빌드, 홀수 루프=드롭(풀 편성)
+
+    // 드럼
+    if (i % 4 === 0) kick(t);
+    if (drop && bar === 3 && i >= 12) kick(t);                 // 필인 연타
+    if (i % 4 === 2) hat(t, true); else if (drop) hat(t, false);
+    if (i === 4 || i === 12) clap(t);
+    if (bar === 3 && i >= 14) clap(t);
+
+    // 베이스 (오프비트 + 16분 롤)
+    if (i % 4 === 2 || (drop && i % 2 === 1 && i > 8))
+      saw(t, root - 12 + (i % 8 === 6 ? 12 : 0), STEP * 1.6, .45, 420, duck, [-6, 6]);
+
+    // 슈퍼소 코드 (마디 첫 박 + 펌핑)
+    if (i === 0) chord.forEach(function (n) {
+      saw(t, n, STEP * 15, drop ? .09 : .06, drop ? 2600 : 1200, duck, [-22, -9, 0, 9, 22]);
+    });
+    if (drop && i === 8) chord.forEach(function (n) {
+      saw(t, n + 12, STEP * 7, .05, 3000, duck, [-15, 15]);
+    });
+
+    // 16분 아르페지오 (딜레이로 반짝임)
+    var a = saw(t, chord[ARP[i]] + OCT[i] - 12, STEP * .9, .11, 3500, duck, [0, 7], 'square');
+    if (i % 2 === 0) a.connect(delay);
+
+    // 리드 멜로디 (드롭 구간)
+    var m = LEAD[bar * 16 + i];
+    if (drop && m) { var l = saw(t, m, STEP * 1.8, .14, 5000, duck, [-12, 0, 12]); l.connect(delay); }
+
+    // 빌드업 라이저 + 스네어 롤
+    if (!drop && bar === 3 && i === 0) riser(t, STEP * 16);
+    if (!drop && bar === 3 && i >= 8) noise(t, 'bandpass', 2200, .25 + (i - 8) * .04, .07, 1);
+
+    // 화면 연출 콜백
+    var delayMs = Math.max(0, (t - ctx.currentTime) * 1000);
+    setTimeout(function () { onBeat(i, bar, drop); }, delayMs);
+  }
+
+  function tick() {
+    while (nextTime < ctx.currentTime + 0.12) {
+      schedule(step, nextTime);
+      nextTime += STEP; step++;
+    }
+  }
+
+  return {
+    start: function (cb) {
+      if (cb) onBeat = cb;
+      if (!ctx) init();
+      if (ctx.state !== 'running') { var p = ctx.resume(); if (p && p.catch) p.catch(function () {}); }
+      if (!timer) { nextTime = ctx.currentTime + .08; timer = setInterval(tick, 25); }
+    },
+    pause: function () {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (ctx) ctx.suspend();
+    },
+    toggleMute: function () {
+      muted = !muted;
+      if (master) master.gain.setTargetAtTime(muted ? 0 : .85, ctx.currentTime, .05);
+      return muted;
+    }
+  };
+})();
+
+/* ───────── 금가루 반짝임 + 떨어지는 금화 + 떠다니는 무지개 조명 ───────── */
+var Gold = (function () {
+  var cv = document.getElementById('gold'), g = cv.getContext('2d');
+  var W = 1080, H = 1920, sparks = [], coins = [];
+  var orbs = Array.prototype.slice.call(document.querySelectorAll('.orb'));
+
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function spark(x, y) {
+    sparks.push({ x: x == null ? rnd(0, W) : x, y: y == null ? rnd(0, H) : y,
+      t: 0, life: rnd(40, 90), size: rnd(10, 34), rot: rnd(0, Math.PI) });
+  }
+  function coin(x) {
+    coins.push({ x: x == null ? rnd(40, W - 40) : x, y: -60, vy: rnd(3, 7), vx: rnd(-1.2, 1.2),
+      a: rnd(0, 6.28), va: rnd(.08, .2), r: rnd(26, 44) });
+  }
+
+  function drawSpark(s) {
+    var p = s.t / s.life, k = Math.sin(p * Math.PI);        // 나타났다 사라짐
+    var r = s.size * k;
+    g.save(); g.translate(s.x, s.y); g.rotate(s.rot + p);
+    g.globalAlpha = k;
+    var grd = g.createRadialGradient(0, 0, 0, 0, 0, r * 1.6);
+    grd.addColorStop(0, 'rgba(255,255,230,1)');
+    grd.addColorStop(.3, 'rgba(255,215,90,.9)');
+    grd.addColorStop(1, 'rgba(255,170,0,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(0, 0, r * 1.6, 0, 6.29); g.fill();
+    g.fillStyle = '#fff6c8';
+    g.beginPath();                                          // 4각 별 모양
+    for (var i = 0; i < 8; i++) {
+      var ang = i * Math.PI / 4, rr = i % 2 ? r * .18 : r;
+      g.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+    }
+    g.closePath(); g.fill();
+    g.restore();
+  }
+
+  function drawCoin(c) {
+    var sx = Math.cos(c.a);                                 // 회전하며 떨어지는 금화
+    g.save(); g.translate(c.x, c.y); g.scale(Math.max(.08, Math.abs(sx)), 1);
+    var grd = g.createLinearGradient(-c.r, -c.r, c.r, c.r);
+    grd.addColorStop(0, '#fff3b0'); grd.addColorStop(.45, '#ffc93c');
+    grd.addColorStop(.7, '#d18f12'); grd.addColorStop(1, '#ffe27a');
+    g.shadowColor = 'rgba(255,200,60,.9)'; g.shadowBlur = 24;
+    g.fillStyle = grd; g.beginPath(); g.arc(0, 0, c.r, 0, 6.29); g.fill();
+    g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(150,90,0,.7)'; g.lineWidth = 4;
+    g.beginPath(); g.arc(0, 0, c.r * .72, 0, 6.29); g.stroke();
+    if (sx > 0) { g.fillStyle = 'rgba(150,90,0,.8)'; g.font = 'bold ' + (c.r * .9) + 'px sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('$', 0, 2); }
+    g.restore();
+  }
+
+  var t0 = performance.now();
+  function frame(now) {
+    var t = (now - t0) / 1000;
+    g.clearRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    if (Math.random() < .35) spark();                       // 상시 여기저기 반짝
+    if (Math.random() < .025) coin();                       // 가끔 금화가 떨어짐
+    for (var i = sparks.length - 1; i >= 0; i--) {
+      var s = sparks[i]; s.t++; if (s.t > s.life) sparks.splice(i, 1); else drawSpark(s);
+    }
+    g.globalCompositeOperation = 'source-over';
+    for (var j = coins.length - 1; j >= 0; j--) {
+      var c = coins[j]; c.y += c.vy; c.x += c.vx; c.vy += .05; c.a += c.va;
+      if (c.y > H + 80) coins.splice(j, 1); else drawCoin(c);
+    }
+    // 무지개 조명 이동 (서로 다른 궤도)
+    orbs.forEach(function (o, n) {
+      var x = 540 + Math.sin(t * (.35 + n * .11) + n * 1.7) * 420 - 260;
+      var y = 960 + Math.cos(t * (.27 + n * .09) + n * 2.3) * 820 - 260;
+      o.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    });
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  return {
+    burst: function (n) {                                   // 비트마다 터지는 금가루·금화
+      var cx = rnd(100, W - 100), cy = rnd(100, H - 100);
+      for (var i = 0; i < n; i++) spark(cx + rnd(-220, 220), cy + rnd(-220, 220));
+      for (var k = 0; k < Math.ceil(n / 6); k++) coin();
+    }
+  };
+})();
+
+/* ───────── 비트에 맞춘 화면 연출 ───────── */
+var flash = document.getElementById('flash'), strobe = document.getElementById('strobe');
+var hdr = document.getElementById('hdr'), sub = document.querySelector('.subtitle');
+var hueStep = 0;
+function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+function onBeat(i, bar, drop) {
+  if (i % 4 === 0) {
+    // 킥마다 무지개 색 + 위치가 바뀌는 플래시
+    hueStep = (hueStep + 47) % 360;
+    var x = 20 + Math.random() * 60, y = 15 + Math.random() * 70;
+    flash.style.background = 'radial-gradient(circle at ' + x + '% ' + y + '%, hsla(' + hueStep + ',100%,60%,.6), transparent 60%)';
+    Gold.burst(drop ? 14 : 6);
+    retrigger(flash, 'hit');
+    hdr.classList.add('pump'); setTimeout(function () { hdr.classList.remove('pump'); }, 90);
+    sub.style.setProperty('--glow', '40px');
+    setTimeout(function () { sub.style.setProperty('--glow', '10px'); }, 140);
+  }
+  if (drop && (i === 4 || i === 12)) retrigger(strobe, 'on');
+  if (drop && bar === 3 && i >= 12) retrigger(strobe, 'on');
+}
+
+/* ───────── 시작: 별도 메뉴 없이, 화면 아무 곳이나 처음 터치하면 전체화면 + 음악 ─────────
+   (브라우저 정책상 소리·전체화면은 사용자의 첫 터치가 있어야만 켜집니다) */
+function enterFullscreen() {
+  var el = document.documentElement;
+  var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (req && !document.fullscreenElement) {
+    try { var p = req.call(el); if (p && p.catch) p.catch(function () {}); } catch (_) {}
+  }
+}
+// ※ 터치스크린에서는 pointerdown 이 '사용자 동작'으로 인정되지 않아 소리가 막힘 → click / touchend 사용
+var ACT_EVENTS = ['click', 'touchend', 'keydown'];
+var armed = false;
+function arm() {
+  if (armed) return; armed = true;
+  ACT_EVENTS.forEach(function (ev) { document.addEventListener(ev, firstTouch, true); });
+}
+function firstTouch(e) {
+  if (e.target.closest && e.target.closest('.logo-link, #mute')) return; // 로고·음소거 버튼은 각자 동작
+  ACT_EVENTS.forEach(function (ev) { document.removeEventListener(ev, firstTouch, true); });
+  armed = false;
+  enterFullscreen();
+  Music.start(onBeat);
+}
+arm();
+// 열자마자 음악 시도 (실행 파일(.bat)로 열면 터치 없이 바로 재생됨)
+Music.start(onBeat);
+// 전체화면이 풀려도 음악은 계속, 다음 터치 때 다시 전체화면
+document.addEventListener('fullscreenchange', function () {
+  fit();
+  if (!document.fullscreenElement) arm();
+});
+// 게임 창을 닫고 돌아오면 음악 자동 재개
+var pausedForGame = false;
+window.addEventListener('focus', function () {
+  if (pausedForGame) { pausedForGame = false; Music.start(onBeat); }
+});
+
+document.getElementById('mute').addEventListener('click', function () {
+  this.textContent = Music.toggleMute() ? '🔇' : '🔊';
+});
+
+/* ───────── 로고 클릭: 새 창 전체화면 ───────── */
+document.querySelectorAll('.logo-link').forEach(function (a) { a.addEventListener('click', openFull); });
+function openFull(e) {
+  e.preventDefault();
+  Music.pause(); pausedForGame = true;   // 게임/캠페인 열 때 메인 음악 정지
+  var w = Math.min(1080, screen.availWidth), h = Math.min(1920, screen.availHeight);
+  var win = window.open(
+    this.href, 'allin_game',
+    'popup=yes,left=0,top=0,width=' + w + ',height=' + h +
+    ',menubar=no,toolbar=no,location=no,status=no,resizable=yes,scrollbars=no'
+  );
+  if (win) { try { win.moveTo(0, 0); win.resizeTo(w, h); } catch (_) {} win.focus(); }
+  else { window.location.href = this.href; } // 팝업 차단 시 현재 창에서 열기
+  arm();   // 돌아오면 터치 한 번으로 전체화면 재개
+}
+</script>
+</body>
+</html>

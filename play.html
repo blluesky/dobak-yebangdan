@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALL-IN : 5초의 딜러를 털어라</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  /* 1080 x 1920 고정 화면 (창 크기에 맞춰 비율 유지) */
+  iframe {
+    position: absolute; left: 50%; top: 50%;
+    width: 1080px; height: 1920px; border: 0;
+    transform-origin: center center;
+    transform: translate(-50%, -50%) scale(var(--s, 1));
+  }
+  #overlay {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem;
+    background: rgba(0, 0, 0, 0.85);
+    color: #f3f6f4;
+    font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    cursor: pointer;
+  }
+  #overlay h2 { font-size: clamp(2rem, 6vw, 4rem); font-weight: 900; letter-spacing: .08em; }
+  #overlay button {
+    font: inherit; font-size: 1.4rem; font-weight: 700;
+    padding: 1rem 2.6rem; border: 0; border-radius: 999px; cursor: pointer;
+    background: #8ff0cc; color: #05100c;
+    box-shadow: 0 0 30px rgba(110, 240, 190, .5);
+  }
+  #overlay small { color: #9aa8a2; font-size: 1rem; }
+</style>
+</head>
+<body>
+  <iframe allow="fullscreen; autoplay" allowfullscreen></iframe>
+
+  <div id="overlay">
+    <h2>도박예방단</h2>
+    <button type="button">▶ 전체화면으로 시작</button>
+    <small>나가려면 ESC 키를 누르세요</small>
+  </div>
+
+<script>
+  // 열 파일 선택: play.html?g=allin / play.html?g=stop
+  var PAGES = {
+    allin: { src: 'allin.html', title: 'ALL-IN : 5초의 딜러를 털어라' },
+    stop:  { src: 'stop.html',      title: '멈춤 — 도박 예방 캠페인' },
+    prob:  { src: 'prob.html',  title: '확률 체험 놀이터 · 도박 예방 체험' }
+  };
+  var key = new URLSearchParams(location.search).get('g');
+  var page = PAGES[key] || PAGES.allin;
+  document.querySelector('iframe').src = page.src;
+  document.title = page.title;
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1080, window.innerHeight / 1920);
+    document.querySelector('iframe').style.setProperty('--s', s);
+  }
+  window.addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', fit);
+  fit();
+
+  // 게임 속 '🏠 도박예방단' 버튼 → 이 창을 닫고 메인 화면으로
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.dyb !== 'home') return;
+    if (window.opener && !window.opener.closed) {
+      try { window.opener.focus(); } catch (_) {}
+      window.close();
+    }
+    setTimeout(function () { location.href = 'index.html'; }, 150); // 창이 안 닫히면 메인으로 이동
+  });
+
+  var overlay = document.getElementById('overlay');
+  function enterFullscreen() {
+    var el = document.documentElement;
+    var req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) { try { var p = req.call(el); if (p && p.catch) p.catch(function () {}); } catch (_) {} }
+    overlay.style.display = 'none';
+    document.querySelector('iframe').focus();
+  }
+  overlay.addEventListener('click', enterFullscreen);
+  document.addEventListener('keydown', function (e) {
+    if (overlay.style.display !== 'none' && (e.key === 'Enter' || e.key === ' ')) enterFullscreen();
+  });
+</script>
+</body>
+</html>
